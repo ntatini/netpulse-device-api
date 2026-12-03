@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from app.db.collections import ensure_indexes
 from app.db.mongo import close_mongo_client
@@ -33,3 +34,8 @@ app.add_middleware(
 	allow_headers=["*"],
 )
 app.include_router(devices_router)
+
+
+@app.get("/", include_in_schema=False)
+async def root() -> RedirectResponse:
+       return RedirectResponse(url="/docs")

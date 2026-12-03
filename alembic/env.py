@@ -5,6 +5,7 @@ from sqlalchemy import engine_from_config, pool
 
 from app.config import MYSQL_DATABASE_URL
 from app.db.sql_models import Base
+from app.sagas import models as saga_models
 
 config = context.config
 
