@@ -137,6 +137,26 @@ run successfully applied the MySQL migration, ran the full suite, and passed
 the integration checks against MongoDB and MySQL service containers. See the
 [workflow run](https://github.com/ntatini/netpulse-device-api/actions/runs/45988520409).
 
+## Distributed Saga Labs
+
+The isolated `app.sagas` package implements target onboarding orchestration,
+per-step idempotency with transactional outbox writes, offline-alert event
+choreography, and bounded compensation retries with dead-letter recovery. It
+does not change the existing device REST endpoints. Apply the Saga schema to
+MySQL with `DEVICE_REPOSITORY=mysql alembic upgrade head`, then run its
+SQLite-backed verification suite with:
+
+```bash
+python -m pytest tests/sagas -v
+```
+
+The outbox dispatcher provides at-least-once delivery; its consumers should
+deduplicate using the stable `event_id`. Operators can resume a compensation
+through `TargetOnboardingSaga.resume_failed_compensation(saga_id)` after
+resolving the underlying dependency failure. Before accepting onboarding
+requests, initialize the configured worker inventory with
+`provision_probe_slots(session_factory, count=...)` from `app.sagas.steps`.
+
 ## Architecture
 
 - Routes validate HTTP requests and translate service errors into HTTP status

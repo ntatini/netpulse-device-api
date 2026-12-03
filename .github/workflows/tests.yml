@@ -40,6 +40,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -r Fastapi_sql_Alchemy/requirements.txt
       - run: python -m alembic upgrade head
       - run: python -m pytest -q
       - run: python -m pytest -q tests/test_database_integration.py
